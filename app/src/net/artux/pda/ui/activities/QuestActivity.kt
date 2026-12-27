@@ -78,7 +78,7 @@ class QuestActivity : FragmentActivity(), AndroidFragmentApplication.Callbacks {
             //preload images
             for (stage in chapter.stages.values) {
                 if (stage.background != null && !stage.background.isNullOrEmpty()) {
-                    val backgroundUrl = URLHelper.getResourceURL(stage.background)
+                    val backgroundUrl = OfflineResources.resolveResourceUrl(this@QuestActivity, stage.background)
                     Glide.with(this@QuestActivity)
                         .downloadOnly()
                         .load(backgroundUrl)
@@ -274,7 +274,7 @@ class QuestActivity : FragmentActivity(), AndroidFragmentApplication.Callbacks {
     private fun setBackground(nextBackground: String?) {
         if (nextBackground == null) return
         if (currentBackground != nextBackground) {
-            currentBackground = URLHelper.getResourceURL(nextBackground)
+            currentBackground = OfflineResources.resolveResourceUrl(this, nextBackground)
             Glide.with(this)
                 .load(currentBackground)
                 .diskCacheStrategy(DiskCacheStrategy.ALL)

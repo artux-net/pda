@@ -58,6 +58,18 @@ public class DataManager {
         return false;
     }
 
+    /**
+     * Guest session playing the offline prologue: no credentials are stored and
+     * all game state comes from the local bundle instead of the backend.
+     */
+    public void setOfflineMode(boolean offline) {
+        mSharedPreferences.edit().putBoolean("offline", offline).commit();
+    }
+
+    public boolean isOfflineMode() {
+        return mSharedPreferences.getBoolean("offline", false);
+    }
+
     public String getLogin() {
         return mSharedPreferences.getString("login", "");
     }

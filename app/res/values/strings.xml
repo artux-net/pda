@@ -30,6 +30,8 @@
 
     <string name="action_sign_in_google_play_games">Sign in with Google Play Games</string>
 
+    <string name="action_play_offline">Play without registration</string>
+
     <string name="error_login">This user is unable</string>
     <string name="error_google_play_games_login">Could not sign in with Google Play Games</string>
 

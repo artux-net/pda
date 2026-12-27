@@ -32,6 +32,16 @@ class AuthViewModel @Inject constructor(
         return dataManager.isAuthenticated
     }
 
+    /**
+     * Guest mode: play the bundled prologue offline without registering. Reuses
+     * the member observer flow - getMember() resolves locally in offline mode,
+     * so LoginActivity navigates onward as soon as it posts.
+     */
+    fun startOfflineGame() {
+        dataManager.setOfflineMode(true)
+        login()
+    }
+
     fun login() {
         viewModelScope.launch {
             userRepository.getMember()
@@ -41,6 +51,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun login(loginUser: LoginUser) {
+        dataManager.setOfflineMode(false)
         apiClient.setCredentials(loginUser.emailOrLogin, loginUser.password)
         dataManager.setLoginUser(loginUser) // todo remove
         login()
@@ -55,6 +66,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             userRepository.authenticateWithGooglePlayGames(serverAuthCode)
                 .onSuccess {
+                    dataManager.setOfflineMode(false)
                     dataManager.setJwtToken(it.token)
                     login()
                 }

@@ -1,6 +1,8 @@
 package net.artux.pda.repositories
 
+import net.artux.pda.app.DataManager
 import net.artux.pda.model.user.UserRelation
+import net.artux.pda.repositories.offline.OfflineGameService
 import net.artux.pdanetwork.api.DefaultApi
 import net.artux.pdanetwork.model.AuthTokenDto
 import net.artux.pdanetwork.model.GooglePlayGamesAuthDto
@@ -26,7 +28,9 @@ class UserRepository @Inject constructor(
     private val webservice: DefaultApi,
     private val userCache: Cache<Profile>,
     private val dataCache: Cache<StoryData>,
-    private val memberCache: Cache<UserDto>
+    private val memberCache: Cache<UserDto>,
+    private val dataManager: DataManager,
+    private val offlineGameService: OfflineGameService
 ) {
 
     fun isModerator(): Boolean {
@@ -134,6 +138,10 @@ class UserRepository @Inject constructor(
     }
 
     suspend fun getMember(): Result<UserDto> {
+        if (dataManager.isOfflineMode) {
+            return offlineGameService.getMember()
+                .onSuccess { memberCache.put("user", it) }
+        }
         return suspendCoroutine {
             webservice.loginUser().enqueue(object : Callback<UserDto> {
                 override fun onResponse(call: Call<UserDto>, response: Response<UserDto>) {

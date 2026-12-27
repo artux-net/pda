@@ -1,5 +1,7 @@
 package net.artux.pda.repositories
 
+import net.artux.pda.app.DataManager
+import net.artux.pda.repositories.offline.OfflineGameService
 import net.artux.pdanetwork.api.DefaultApi
 import net.artux.pdanetwork.model.ItemsContainer
 import net.artux.pdanetwork.model.SellerDto
@@ -19,7 +21,9 @@ class SellerRepository @Inject constructor(
     private val webservice: DefaultApi,
     private val cache: Cache<SellerDto>,
     private val dataCache: Cache<StoryData>,
-    private val itemsCache: Cache<ItemsContainer>
+    private val itemsCache: Cache<ItemsContainer>,
+    private val dataManager: DataManager,
+    private val offlineGameService: OfflineGameService
 ) {
 
     fun clearCache() {
@@ -42,6 +46,7 @@ class SellerRepository @Inject constructor(
     }
 
     suspend fun getItems(): Result<ItemsContainer> {
+        if (dataManager.isOfflineMode) return offlineGameService.getItems()
         return suspendCoroutine {
             val items = itemsCache.get("items")
             if (items != null) {

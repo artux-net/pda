@@ -8,6 +8,7 @@
     <string name="prompt_password">Пароль</string>
     <string name="action_sign_in">ВОЙТИ</string>
     <string name="action_sign_in_google_play_games">Войти через Google Play Игры</string>
+    <string name="action_play_offline">Играть без регистрации</string>
     <string name="error_login">Такого пользователя не существует или пароль неправильный</string>
     <string name="error_google_play_games_login">Не удалось войти через Google Play Игры</string>
     <string name="error_invalid_password">Пароль слишком короткий</string>
