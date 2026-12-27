@@ -23,6 +23,8 @@ import dagger.hilt.InstallIn;
 import dagger.hilt.android.qualifiers.ApplicationContext;
 import dagger.hilt.components.SingletonComponent;
 
+import javax.inject.Named;
+
 @Module
 @InstallIn(SingletonComponent.class)
 public class CacheModule {
@@ -54,6 +56,16 @@ public class CacheModule {
 
     @Provides
     public Cache<StoryData> getStoryDataCache(@ApplicationContext Context context, Gson gson) {
+        return new Cache<>(StoryData.class, context, gson);
+    }
+
+    /**
+     * Guest progress lives under a separate key in the same StoryData prefs file,
+     * so an offline run can never overwrite a logged-in player's cached state.
+     */
+    @Provides
+    @Named("offline")
+    public Cache<StoryData> getOfflineStoryDataCache(@ApplicationContext Context context, Gson gson) {
         return new Cache<>(StoryData.class, context, gson);
     }
 

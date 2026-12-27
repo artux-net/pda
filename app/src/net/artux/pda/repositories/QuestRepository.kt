@@ -1,8 +1,10 @@
 package net.artux.pda.repositories
 
+import net.artux.pda.app.DataManager
 import net.artux.pda.model.Summary
 import net.artux.pda.model.mapper.StoryMapper
 import net.artux.pda.model.quest.story.StoryStateModel
+import net.artux.pda.repositories.offline.OfflineGameService
 import net.artux.pdanetwork.api.DefaultApi
 import net.artux.pdanetwork.model.ChapterDto
 import net.artux.pdanetwork.model.CommandBlock
@@ -28,8 +30,12 @@ class QuestRepository @Inject constructor(
     private val storyCache: Cache<StoryDto>,
     private val summaryCache: Cache<Summary>,
     private val questCache: Cache<StoryDto>,
-    private val storyMapper: StoryMapper
+    private val storyMapper: StoryMapper,
+    private val dataManager: DataManager,
+    private val offlineGameService: OfflineGameService
 ) {
+
+    private fun offline(): Boolean = dataManager.isOfflineMode
 
     fun clearCache() {
         storyDataCache.clear()
@@ -67,6 +73,7 @@ class QuestRepository @Inject constructor(
     }
 
     suspend fun updateStories(): Result<List<StoryInfo>> {
+        if (offline()) return offlineGameService.stories()
         Timber.i("Fetch stories info from server")
         return suspendCoroutine {
             defaultApi.stories.enqueue(object : Callback<List<StoryInfo>> {
@@ -101,6 +108,7 @@ class QuestRepository @Inject constructor(
     }
 
     private suspend fun getStory(storyId: Int): Result<StoryDto> {
+        if (offline()) return offlineGameService.getStory(storyId)
         return suspendCoroutine {
             //todo CACHE
             /*val story = questCache.get(storyId.toString())
@@ -143,6 +151,7 @@ class QuestRepository @Inject constructor(
 
 
     suspend fun resetData(): Result<StoryData> {
+        if (offline()) return offlineGameService.resetData()
         return suspendCoroutine {
             defaultApi.resetData().enqueue(object : Callback<StoryData> {
                 override fun onResponse(
@@ -186,6 +195,7 @@ class QuestRepository @Inject constructor(
     }
 
     suspend fun syncMember(map: CommandBlock): Result<StoryData> {
+        if (offline()) return offlineGameService.applyCommandBlock(map)
         return suspendCoroutine {
             Timber.i("Синхронизация, команды: ${map.actions}")
             defaultApi.applyCommands(map).enqueue(object : Callback<StoryData> {
@@ -214,6 +224,7 @@ class QuestRepository @Inject constructor(
 
 
     suspend fun getStoryData(): Result<StoryData> {
+        if (offline()) return offlineGameService.currentStoryData()
         return suspendCoroutine {
             defaultApi.currentStoryData.enqueue(object : Callback<StoryData> {
                 override fun onResponse(call: Call<StoryData>, response: Response<StoryData>) {

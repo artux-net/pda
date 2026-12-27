@@ -11,7 +11,7 @@ import com.bumptech.glide.Glide;
 
 import net.artux.pda.R;
 import net.artux.pda.model.quest.StoryItem;
-import net.artux.pda.utils.URLHelper;
+import net.artux.pda.utils.OfflineResources;
 
 public class StoryHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
 
@@ -28,7 +28,8 @@ public class StoryHolder extends RecyclerView.ViewHolder implements View.OnClick
         ((TextView) itemView.findViewById(R.id.storyTitle)).setText(storyItem.getTitle());
         ((TextView) itemView.findViewById(R.id.storyDesc)).setText(storyItem.getDesc());
         if (storyItem.getIcon() != null) {
-            String iconUrl = URLHelper.getResourceURL(storyItem.getIcon());
+            String iconUrl = OfflineResources.resolveResourceUrl(
+                    itemView.getContext().getApplicationContext(), storyItem.getIcon());
 
             Glide.with(itemView)
                     .load(iconUrl)

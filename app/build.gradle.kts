@@ -60,8 +60,12 @@ android {
             kotlin.setSrcDirs(listOf("src"))
             aidl.setSrcDirs(listOf("src"))
             res.setSrcDirs(listOf("res"))
-            assets.setSrcDirs(listOf("../assets"))
+            assets.setSrcDirs(listOf("../assets", "src/main/assets"))
             jniLibs.setSrcDirs(listOf("libs"))
+        }
+        getByName("test") {
+            java.setSrcDirs(listOf("test"))
+            kotlin.setSrcDirs(listOf("test"))
         }
     }
 

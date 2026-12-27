@@ -35,6 +35,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import dagger.hilt.android.AndroidEntryPoint
 import net.artux.pda.BuildConfig
 import net.artux.pda.R
+import net.artux.pda.app.DataManager
 import net.artux.pda.app.PDAApplication
 import net.artux.pda.common.PropertyFields
 import net.artux.pda.model.StatusModel
@@ -62,6 +63,9 @@ open class LoginActivity : AppCompatActivity(), LoaderManager.LoaderCallbacks<Cu
     @Inject
     lateinit var firebaseAnalytics: FirebaseAnalytics
 
+    @Inject
+    lateinit var dataManager: DataManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
@@ -74,7 +78,7 @@ open class LoginActivity : AppCompatActivity(), LoaderManager.LoaderCallbacks<Cu
             showWaitDialog()
             return
         }
-        if (authViewModel.isLoggedIn()) {
+        if (authViewModel.isLoggedIn() || dataManager.isOfflineMode) {
             startActivity(Intent(this, LoadingActivity::class.java))
             finish()
         } else {
@@ -91,6 +95,7 @@ open class LoginActivity : AppCompatActivity(), LoaderManager.LoaderCallbacks<Cu
             findViewById<View>(R.id.help).setOnClickListener(this)
             findViewById<View>(R.id.email_sign_in_button).setOnClickListener(this)
             findViewById<View>(R.id.google_play_games_sign_in_button).setOnClickListener(this)
+            findViewById<View>(R.id.offline_play_button).setOnClickListener(this)
             findViewById<View>(R.id.logo).setOnLongClickListener {
                 var info =
                     "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.BUILD_TYPE}"
@@ -325,6 +330,14 @@ open class LoginActivity : AppCompatActivity(), LoaderManager.LoaderCallbacks<Cu
         }
         if (v.id == R.id.google_play_games_sign_in_button) {
             signInWithGooglePlayGames()
+        }
+        if (v.id == R.id.offline_play_button) {
+            showProgress(true)
+            firebaseAnalytics.logEvent("account_login") {
+                param("app_version", BuildConfig.VERSION_NAME)
+                param("method", "offline")
+            }
+            authViewModel.startOfflineGame()
         }
         if (v.id == R.id.forgotPassword) {
             val builder = AlertDialog.Builder(this@LoginActivity, R.style.PDADialogStyle)
